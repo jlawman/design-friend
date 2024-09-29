@@ -149,20 +149,20 @@ Remember to stay true to the spirit of the original descriptions while offering 
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 pt-12 pb-24">
       <Toaster richColors />
       <main className="w-full max-w-4xl mx-auto p-8 bg-white rounded-lg shadow-lg">
-        <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Mood Description Expander</h1>
+        <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Mood-List Expander</h1>
         <form onSubmit={handleSubmit} className="space-y-6">
           <Fieldset>
-            <Text>Enter your mood descriptions, and we&apos;ll suggest additional moods or desires in your chosen language.</Text>
+            <Text>Enter your mood list or description, and we&apos;ll suggest additional moods or desires in your chosen language.</Text>
             <FieldGroup>
               <Field>
-                <Label>Mood Descriptions</Label>
-                <Description className="mb-2">List your existing words or simply describe the mood you want.</Description>
+                <Label>Mood Terms</Label>
+                
                 <Textarea 
                   rows={5}
                   name="moodDescriptions" 
                   value={formData.moodDescriptions}
                   onChange={handleInputChange}
-                  placeholder="Enter your mood descriptions here..."
+                  placeholder="Enter your current list of mood terms or descriptions here..."
                   required
                 />
               </Field>
