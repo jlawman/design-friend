@@ -1,23 +1,26 @@
 'use client';
 
-import { ChangeEvent, FormEvent, useRef, useEffect } from 'react';
+import { ChangeEvent, FormEvent, useRef, useEffect, useCallback } from 'react';
 import { Field, FieldGroup, Fieldset, Label } from '@/components/ui/fieldset';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2, Send, Copy, Check, ImageIcon, Download, Maximize2, X } from 'lucide-react';
+import { Loader2, Send, Copy, Check, ImageIcon, Download, Maximize2, X, XCircleIcon, WandSparkles } from 'lucide-react';
 import React from 'react';
 import { Fragment, useState } from 'react';
 import { Description } from '@/components/ui/fieldset';
 import { Card } from '@/components/ui/card';
 import { toast, Toaster } from 'sonner';
 import Image from 'next/image';
+import { useDropzone } from 'react-dropzone';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export default function Home() {
   const [response, setResponse] = useState('');
   const [formData, setFormData] = useState({
     materials: '',
     moods: '',
+    image: '',
   });
   const [isLoading, setIsLoading] = useState(false);
   const [materialIdeas, setMaterialIdeas] = useState<{ name: string; description: string; relation: string }[]>([]);
@@ -25,6 +28,9 @@ export default function Home() {
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [isImageLoading, setIsImageLoading] = useState<boolean[]>([]);
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'text' | 'image'>('text');
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -34,9 +40,49 @@ export default function Home() {
     }));
   };
 
+  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+    const file = acceptedFiles[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    try {
+      const base64 = await convertToBase64(file);
+      setUploadedImage(base64);
+      toast.success('Image uploaded successfully');
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast.error('An error occurred while uploading the image');
+    } finally {
+      setIsUploading(false);
+    }
+  }, []);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'image/*': ['.jpeg', '.png', '.jpg', '.gif']
+    },
+    maxSize: 10 * 1024 * 1024, // 10MB
+  });
+
+  const convertToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = error => reject(error);
+    });
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
+    // Clear existing ideas, images, and reset image loading state
+    setMaterialIdeas([]);
+    setImageUrls([]);
+    setIsImageLoading([]);
+    setResponse('');
+    
     try {
       const response = await fetch('/api/ask-openai', {
         method: 'POST',
@@ -44,7 +90,8 @@ export default function Home() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          message: `You are a creative materials expert tasked with brainstorming new material ideas based on given materials and moods. Your goal is to generate innovative and unique material suggestions that combine elements from the provided inputs. This will be used by a designer who is trying to come up with materials to use in a client project.
+          message: activeTab === 'text' 
+            ? `You are a creative materials expert tasked with brainstorming new material ideas based on given materials and moods. Your goal is to generate innovative and unique material suggestions that combine elements from the provided inputs. This will be used by a designer who is trying to come up with materials to use in a client project.
 
 First, consider the following list of materials:
 <materials>
@@ -89,8 +136,49 @@ Present your ideas in a formatted as follows:
 
 Generate 5 unique material ideas. Be creative and don't hesitate to combine unexpected elements or propose unconventional concepts. However, these should make sense in a context where a designer in the Nordic region will be using them to help create a space for their client.
 
-Begin your brainstorming now, and present your ideas in the format specified above.`,          
+Begin your brainstorming now, and present your ideas in the format specified above.
+`
+
+
+
+            : `You are a creative materials expert tasked with brainstorming new material ideas based on the provided image. Your goal is to generate innovative and unique material suggestions inspired by the visual elements, textures, and colors in the image. This will be used by a designer who is trying to come up with materials to use in a client project.
+
+Please analyze the provided image and use it as inspiration for your material suggestions.
+
+For each new material idea, provide:
+1. A name for the material
+2. A brief description of its properties and appearance
+3. An explanation of how it relates to the input materials and moods
+
+Present your ideas in a formatted as follows:
+
+<result>
+<material1_idea>
+<name>[Material Name]</name>
+<description>[Brief description of the material]</description>
+<relation>[Explanation of how it relates to inputs]</relation>
+</material1_idea>
+
+<material2_idea>
+<name>[Material Name]</name>
+<description>[Brief description of the material]</description>
+<relation>[Explanation of how it relates to inputs]</relation>
+</material2_idea>
+
+..
+
+<material5_idea>
+<name>[Material Name]</name>
+<description>[Brief description of the material]</description>
+<relation>[Explanation of how it relates to inputs]</relation>
+</material5_idea>
+</result>
+
+Generate 5 unique material ideas. Be creative and don't hesitate to combine unexpected elements or propose unconventional concepts. However, these should make sense in a context where a designer in the Nordic region will be using them to help create a space for their client.
+
+Begin your brainstorming now, and present your ideas in the format specified above.`,
           model: 'claude-3.5-sonnet', 
+          image: activeTab === 'image' ? uploadedImage : null,
         }),
       });
       const data = await response.json();
@@ -105,6 +193,9 @@ Begin your brainstorming now, and present your ideas in the format specified abo
           return { name, description, relation };
         });
         setMaterialIdeas(extractedMaterials);
+        // Initialize image URLs and loading state for new ideas
+        setImageUrls(new Array(extractedMaterials.length).fill(''));
+        setIsImageLoading(new Array(extractedMaterials.length).fill(false));
       }
       setResponse(data.result);
     } catch (error) {
@@ -205,44 +296,98 @@ Begin your brainstorming now, and present your ideas in the format specified abo
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12">
       <Toaster richColors />
-      <main className="w-full max-w-2xl p-8 bg-white rounded-lg shadow-lg">
+      <main className="w-full max-w-2xl mx-auto p-8 bg-white rounded-lg shadow-lg">
         <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Material Idea Generator</h1>
         <form onSubmit={handleSubmit} className="space-y-6">
-          <Fieldset>
-            <Text>Enter materials and moods, and we&apos;ll suggest new material ideas. Use whichever language you would like.</Text>
-            <FieldGroup>
-              <Field>
-                <Label>Materials</Label>
-                <Description className="mb-2">List existing materials or material properties.</Description>
-                <Textarea 
-                  rows={3}
-                  name="materials" 
-                  value={formData.materials}
-                  onChange={handleInputChange}
-                  placeholder="E.g., birch wood, brushed steel, frosted glass, recycled felt..."
-                  required={!formData.moods}
-                />
-              </Field>
-              <Field>
-                <Label>Moods or Atmospheres</Label>
-                <Description className="mb-2">Describe desired moods or atmospheres.</Description>
-                <Textarea 
-                  rows={3}
-                  name="moods" 
-                  value={formData.moods}
-                  onChange={handleInputChange}
-                  placeholder="E.g., koselig, nordisk, rustikk, hygge, minimalistisk..."
-                  required={!formData.materials}
-                />
-              </Field>
-            </FieldGroup>
-          </Fieldset>
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'text' | 'image')}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="text">Text Description</TabsTrigger>
+              <TabsTrigger value="image">Image Upload</TabsTrigger>
+            </TabsList>
+            <TabsContent value="text">
+              <Fieldset>
+                <Text>Enter materials and moods, and we&apos;ll suggest new material ideas. Use whichever language you would like.</Text>
+                <FieldGroup>
+                  <Field>
+                    <Label>Materials</Label>
+                    <Description className="mb-2">List existing materials or material properties.</Description>
+                    <Textarea 
+                      rows={3}
+                      name="materials" 
+                      value={formData.materials}
+                      onChange={handleInputChange}
+                      placeholder="E.g., birch wood, brushed steel, frosted glass, recycled felt..."
+                      required={activeTab === 'text'}
+                    />
+                  </Field>
+                  <Field>
+                    <Label>Moods or Atmospheres</Label>
+                    <Description className="mb-2">Describe desired moods or atmospheres.</Description>
+                    <Textarea 
+                      rows={3}
+                      name="moods" 
+                      value={formData.moods}
+                      onChange={handleInputChange}
+                      placeholder="E.g., koselig, nordisk, rustikk, hygge, minimalistisk..."
+                      required={activeTab === 'text'}
+                    />
+                  </Field>
+                </FieldGroup>
+              </Fieldset>
+            </TabsContent>
+            <TabsContent value="image">
+              <Fieldset>
+                <Label>Upload Reference Image</Label>
+                <Text className="mb-2">Upload an image to inspire material ideas.</Text>
+                <div {...getRootProps()} className={`mt-2 flex justify-center rounded-lg border border-dashed px-6 py-10 ${isDragActive ? 'border-indigo-600 bg-indigo-50' : 'border-gray-900/25'}`}>
+                  {uploadedImage ? (
+                    <div className="relative">
+                      <Image 
+                        src={uploadedImage} 
+                        alt="Uploaded" 
+                        className="max-h-48 rounded-lg" 
+                        width={192}
+                        height={192}
+                      />
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setUploadedImage(null);
+                        }}
+                        className="absolute -top-2 -right-2 text-red-500 hover:text-red-700"
+                      >
+                        <XCircleIcon className="h-6 w-6" />
+                      </button>
+                    </div>
+                  ) : isUploading ? (
+                    <div className="text-center">
+                      <Loader2 className="mx-auto h-12 w-12 text-indigo-600 animate-spin" />
+                      <p className="mt-4 text-sm text-gray-600">Uploading image...</p>
+                    </div>
+                  ) : (
+                    <div className="text-center">
+                      <ImageIcon className="mx-auto h-12 w-12 text-gray-300" />
+                      <div className="mt-4 flex text-sm leading-6 text-gray-600">
+                        <label className="relative cursor-pointer rounded-md font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500">
+                          <span>Upload a file</span>
+                          <input {...getInputProps()} />
+                        </label>
+                        <p className="pl-1">or drag and drop</p>
+                      </div>
+                      <p className="text-xs leading-5 text-gray-600">PNG, JPG up to 10MB</p>
+                    </div>
+                  )}
+                </div>
+              </Fieldset>
+            </TabsContent>
+          </Tabs>
           <Button 
             className="mt-8 w-full" 
             type="submit" 
-            disabled={isLoading}
+            disabled={isLoading || (activeTab === 'image' && !uploadedImage) || (activeTab === 'text' && !formData.materials && !formData.moods)}
           >
             {isLoading ? (
               <>
@@ -259,7 +404,7 @@ Begin your brainstorming now, and present your ideas in the format specified abo
         </form>
         {materialIdeas.length > 0 && (
           <div className="mt-8">
-            <h2 className="text-xl font-semibold mb-4 text-indigo-700">Innovative Material Ideas</h2>
+            <h2 className="text-xl font-semibold mb-4 text-indigo-700">Material Ideas</h2>
             <div className="space-y-4">
               {materialIdeas.map((idea, index) => (
                 <Card key={index} className="p-4 bg-indigo-50 border border-indigo-200">
@@ -310,9 +455,10 @@ Begin your brainstorming now, and present your ideas in the format specified abo
                       </div>
                     ) : (
                       <Button
+                        plain
                         onClick={() => generateImage(idea.description, index)}
                         disabled={isImageLoading[index]}
-                        className="w-full"
+                        
                       >
                         {isImageLoading[index] ? (
                           <>
@@ -321,7 +467,7 @@ Begin your brainstorming now, and present your ideas in the format specified abo
                           </>
                         ) : (
                           <>
-                            <ImageIcon className="mr-2 h-4 w-4" />
+                            <WandSparkles className="mr-2 h-4 w-4" />
                             Generate Image
                           </>
                         )}

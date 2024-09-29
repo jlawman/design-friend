@@ -2,6 +2,17 @@ import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import axios from 'axios';
 
+// Add this interface at the top of your file
+interface MessageContent {
+  type: 'text' | 'image';
+  text?: string;
+  source?: {
+    type: 'base64';
+    media_type: string;
+    data: string;
+  };
+}
+
 // Initialize OpenAI configuration
 const openaiClient = new OpenAI({
   apiKey: process.env['OPENAI_API_KEY'],
@@ -14,8 +25,8 @@ export async function POST(request: Request) {
   console.log('Received POST request to /api/ask-openai');
   const startTime = Date.now();
   try {
-    const { message, model } = await request.json();
-    console.log('Parsed request body:', { message, model });
+    const { message, model, image } = await request.json();
+    console.log('Parsed request body:', { message, model, image: image ? 'Present' : 'Not present' });
 
     if (!message) {
       console.warn('Request rejected: Message is required');
@@ -31,21 +42,46 @@ export async function POST(request: Request) {
 
     if (model === 'claude-3.5-sonnet') {
       console.log('Sending request to Anthropic API');
-      const anthropicResponse = await axios.post(
-        'https://api.anthropic.com/v1/messages',
+      const messages: { role: string; content: MessageContent[] }[] = [
         {
+          role: 'user',
+          content: [
+            {
+              type: 'text',
+              text: message
+            },
+          ],
+        },
+      ];
+
+      if (image) {
+        messages[0].content.push({
+          type: 'image',
+          source: {
+            type: 'base64',
+            media_type: image.split(',')[0].split(':')[1].split(';')[0],
+            data: image.split(',')[1],
+          },
+        });
+      }
+
+      console.log('\n\nMessages:', messages);
+      
+      const anthropicResponse = await axios({
+        method: 'post',
+        url: 'https://api.anthropic.com/v1/messages',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': anthropicApiKey,
+          'anthropic-version': '2023-06-01',
+        },
+        data: {
           model: 'claude-3-5-sonnet-20240620',
           max_tokens: 2000,
-          messages: [{ role: 'user', content: message }],
+          messages: messages,
         },
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': anthropicApiKey,
-            'anthropic-version': '2023-06-01',
-          },
-        }
-      );
+      });
+
       console.log('Received response from Anthropic API');
       model_reply = anthropicResponse.data.content[0].text;
     } else {
