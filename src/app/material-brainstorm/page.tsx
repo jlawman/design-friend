@@ -240,7 +240,7 @@ Begin your brainstorming now, and present your ideas in the format specified abo
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ prompt: description, num_images: 1 }),
+        body: JSON.stringify({ prompt: description, num_images: 1, realism: true }),
       });
       
       const data = await response.json();
