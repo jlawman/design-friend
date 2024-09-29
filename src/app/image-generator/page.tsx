@@ -36,6 +36,14 @@ export default function Home() {
       ...prevData,
       [name]: name === 'numImages' ? parseInt(value!, 10) : (name === 'enhance' ? checked : value)
     }));
+
+    // Reset numImages to 1 if switching to realism tab
+    if (name === 'activeTab' && value === 'realism') {
+      setFormData(prevData => ({
+        ...prevData,
+        numImages: 1
+      }));
+    }
   };
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
@@ -232,31 +240,34 @@ Present your response in the following format:
               </Field>
             </FieldGroup>
           </Fieldset>
-          <Fieldset>
-            <Label>Number of Images</Label>
-            <Select
-              name="numImages"
-              value={formData.numImages.toString()}
-              onChange={handleInputChange}
-            >
-              {[1, 2, 3, 4].map((num) => (
-                <option key={num} value={num}>
-                  {num}
-                </option>
-              ))}
-            </Select>
-          </Fieldset>
           <Field>
             <Label className="font-semibold">Generation Type</Label>
-            </Field>
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'aesthetics' | 'realism')}>
+          </Field>
+          <Tabs value={activeTab} onValueChange={(value) => {
+            setActiveTab(value as 'aesthetics' | 'realism');
+            handleInputChange({ target: { name: 'activeTab', value } });
+          }}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="aesthetics">Optimized for Aesthetics</TabsTrigger>
               <TabsTrigger value="realism">Optimized for Realism</TabsTrigger>
             </TabsList>
             <TabsContent value="aesthetics">
               <Text className="mb-2">Generate any type of image optimized for pleasing aesthetics. With this option, you can also pass in an optional reference image to guide the generation.</Text>
-              <Fieldset>
+              <Fieldset className="mt-4">
+                <Label>Number of Images</Label>
+                <Select
+                  name="numImages"
+                  value={formData.numImages.toString()}
+                  onChange={handleInputChange}
+                >
+                  {[1, 2, 3, 4].map((num) => (
+                    <option key={num} value={num}>
+                      {num}
+                    </option>
+                  ))}
+                </Select>
+              </Fieldset>
+              <Fieldset className="mt-4">
                 <Label>Upload Reference Image (Optional)</Label>
                 <div {...getRootProps()} className={`mt-2 flex justify-center rounded-lg border border-dashed px-6 py-10 ${isDragActive ? 'border-indigo-600 bg-indigo-50' : 'border-gray-900/25'}`}>
                   {uploadedImage ? (
@@ -301,7 +312,8 @@ Present your response in the following format:
               </Fieldset>
             </TabsContent>
             <TabsContent value="realism">
-              <Text className="mb-2">Choose this if you want to have maximize the realism of the image. It is especially useful if people are in the image, but no reference image is possible.</Text>
+              <Text className="mb-2">Choose this if you want to maximize the realism of the image. It is especially useful if people are in the image, but no reference image is possible.</Text>
+              <Text className="text-sm text-gray-500">Note: This option generates only one image.</Text>
             </TabsContent>
           </Tabs>
 
