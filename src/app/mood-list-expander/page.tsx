@@ -152,7 +152,7 @@ Remember to stay true to the spirit of the original descriptions while offering 
         <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Mood-List Expander</h1>
         <form onSubmit={handleSubmit} className="space-y-6">
           <Fieldset>
-            <Text>Enter your mood list or description, and we&apos;ll suggest additional moods or desires in your chosen language.</Text>
+            <Text>Enter your mood list that matches your client&apos;s desires, and we&apos;ll suggest additional moods in your chosen language.</Text>
             <FieldGroup>
               <Field>
                 <Label>Mood Terms</Label>
