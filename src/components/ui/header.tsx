@@ -13,9 +13,9 @@ export default function Header() {
     {
       group: 'Visual Tools',
       items: [
-        { name: 'Palette Suggestion', href: '/palette-suggestion' },
         { name: 'Image Generator', href: '/image-generator' },
         { name: 'Material Brainstorm', href: '/material-brainstorm' },
+        { name: 'Palette Suggestion', href: '/palette-suggestion' },
       ]
     },
     {
