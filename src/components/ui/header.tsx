@@ -10,10 +10,10 @@ export default function Header() {
   const isActive = (href: string) => pathname === href
 
   const navigation = [
-    { name: 'Keyword Brainstorm', href: '/keyword-opportunity-brainstorm' },
-    { name: 'Social Media Post Remixer', href: '/social-media-post-remixer' },
-    { name: 'Local SEO Review Response Generator', href: '/local-seo-review-response-generator' },
-    { name: 'Content Opportunity Brainstorm', href: '/content-opportunity-brainstorm' },
+    { name: 'Multilingual Email Check', href: '/email-check' },
+    { name: 'Mood-List Expander', href: '/mood-list-expander' },
+    { name: 'Multilingual Phrase Finder', href: '/multilingual-phrase-finder' },
+    { name: 'Palette Suggestion', href: '/palette-suggestion' },
     { name: 'Meta Description Brainstorm', href: '/meta-description-brainstorm' },
     { name: 'E-A-T Content Enhancer', href: '/eat-content-enhancer' },
   ]
