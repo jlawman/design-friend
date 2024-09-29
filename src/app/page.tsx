@@ -1,12 +1,12 @@
 'use client';
 
-import { MagnifyingGlassIcon, BeakerIcon, ChatBubbleLeftRightIcon, ArrowsRightLeftIcon, ShieldCheckIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
+import { EnvelopeIcon, ListBulletIcon, LanguageIcon, SwatchIcon, PhotoIcon, LightBulbIcon } from '@heroicons/react/24/outline';
 
 const actions = [
   {
     title: 'Email Check',
     href: '/email-check',
-    icon: ChatBubbleLeftRightIcon,
+    icon: EnvelopeIcon,
     iconForeground: 'text-blue-700',
     iconBackground: 'bg-blue-50',
     description: 'Check and validate multilingual email content.',
@@ -14,41 +14,41 @@ const actions = [
   {
     title: 'Mood-List Expander',
     href: '/mood-list-expander',
-    icon: BeakerIcon,
-    iconForeground: 'text-purple-700',
-    iconBackground: 'bg-purple-50',
+    icon: ListBulletIcon,
+    iconForeground: 'text-blue-700',
+    iconBackground: 'bg-blue-50',
     description: 'Expand and explore mood-related word lists.',
   },
   {
     title: 'Phrase Finder',
     href: '/multilingual-phrase-finder',
-    icon: MagnifyingGlassIcon,
-    iconForeground: 'text-green-700',
-    iconBackground: 'bg-green-50',
+    icon: LanguageIcon,
+    iconForeground: 'text-blue-700',
+    iconBackground: 'bg-blue-50',
     description: 'Find and translate phrases across multiple languages.',
   },
   {
     title: 'Palette Suggestion',
     href: '/palette-suggestion',
-    icon: DocumentTextIcon,
-    iconForeground: 'text-orange-700',
-    iconBackground: 'bg-orange-50',
+    icon: SwatchIcon,
+    iconForeground: 'text-blue-700',
+    iconBackground: 'bg-blue-50',
     description: 'Get color palette suggestions for your designs.',
   },
   {
     title: 'Image Generator',
     href: '/image-generator',
-    icon: ArrowsRightLeftIcon,
-    iconForeground: 'text-yellow-700',
-    iconBackground: 'bg-yellow-50',
+    icon: PhotoIcon,
+    iconForeground: 'text-blue-700',
+    iconBackground: 'bg-blue-50',
     description: 'Create images based on a prompt. Just describe the image you want.',
   },
   {
     title: 'Material Brainstorm',
     href: '/material-brainstorm',
-    icon: ShieldCheckIcon,
-    iconForeground: 'text-indigo-700',
-    iconBackground: 'bg-indigo-50',
+    icon: LightBulbIcon,
+    iconForeground: 'text-blue-700',
+    iconBackground: 'bg-blue-50',
     description: 'Brainstorm materials for your design projects.',
   },
 ];
