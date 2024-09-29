@@ -1,29 +1,19 @@
 'use client';
 
-import { useState, ChangeEvent, FormEvent, useRef, useEffect, useCallback } from 'react';
+import { useState, ChangeEvent, FormEvent, useRef, useEffect } from 'react';
 import { Field, FieldGroup, Fieldset, Label, Legend } from '@/components/ui/fieldset';
 import { Select } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Loader2, Send } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import { Dialog, Transition } from '@headlessui/react';
-import { Fragment } from 'react';
-import { Description } from '@/components/ui/fieldset';
-import { LinkIcon } from 'lucide-react';
-import { Divider } from '@/components/ui/divider';
-import { Tooltip } from '@/components/ui/tooltip';
 import { toast, Toaster } from 'sonner';
 import { Copy, Check } from 'lucide-react';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { HelpCircle } from 'lucide-react'; // Add this import
 
 // Add this new component at the top of the file, outside the main function
 const Correction = ({ title, children }: { title: string; children: React.ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
-
-  const toggleOpen = useCallback(() => setIsOpen(!isOpen), []);
 
   return (
     <span className="relative inline-block group">
@@ -61,7 +51,6 @@ If you have any question, please don't hesitating to contact me.`,
     explanationLanguage: 'English', // Add this new state
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
 
   // Create a reference to the response div
@@ -191,7 +180,6 @@ Provide your cleaned-up email text in <result></result> tags.`,
                   <option value="Danish">Danish</option>
                   <option value="Finnish">Finnish</option>
                   <option value="Icelandic">Icelandic</option>
-                  {/* Add more language options as needed */}
                 </Select>
               </Field>
             </FieldGroup>

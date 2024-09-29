@@ -5,7 +5,7 @@ import { Field, FieldGroup, Fieldset, Label } from '@/components/ui/fieldset';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2, Send, Copy, Check, ImageIcon } from 'lucide-react';
+import { Loader2, Send, Copy, Check, ImageIcon, Download, Maximize2, X } from 'lucide-react';
 import React from 'react';
 import { Fragment, useState } from 'react';
 import { Description } from '@/components/ui/fieldset';
@@ -24,6 +24,7 @@ export default function Home() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [isImageLoading, setIsImageLoading] = useState<boolean[]>([]);
+  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -148,18 +149,26 @@ Begin your brainstorming now, and present your ideas in the format specified abo
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ prompt: description }),
+        body: JSON.stringify({ prompt: description, num_images: 1 }),
       });
+      
       const data = await response.json();
       
-      setImageUrls(prev => {
-        const newUrls = [...prev];
-        newUrls[index] = data.url;
-        return newUrls;
-      });
+      if (data.images && Array.isArray(data.images) && data.images.length > 0) {
+        const generatedImage = data.images[0];
+        setImageUrls(prev => {
+          const newUrls = [...prev];
+          newUrls[index] = generatedImage.url;
+          return newUrls;
+        });
+        toast.success('Image generated successfully');
+      } else {
+        console.error('Unexpected response format:', data);
+        toast.error('Failed to generate image');
+      }
     } catch (error) {
       console.error('Error generating image:', error);
-      toast.error('Failed to generate image');
+      toast.error('An error occurred while generating the image');
     } finally {
       setIsImageLoading(prev => {
         const newLoading = [...prev];
@@ -167,6 +176,32 @@ Begin your brainstorming now, and present your ideas in the format specified abo
         return newLoading;
       });
     }
+  };
+
+  // Add these new functions
+  const handleDownload = async (url: string, name: string) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${name.replace(/\s+/g, '-').toLowerCase()}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success('Image downloaded successfully');
+    } catch (error) {
+      console.error('Error downloading image:', error);
+      toast.error('Failed to download image');
+    }
+  };
+
+  const openFullscreen = (url: string) => {
+    setFullscreenImage(url);
+  };
+
+  const closeFullscreen = () => {
+    setFullscreenImage(null);
   };
 
   return (
@@ -187,7 +222,7 @@ Begin your brainstorming now, and present your ideas in the format specified abo
                   value={formData.materials}
                   onChange={handleInputChange}
                   placeholder="E.g., birch wood, brushed steel, frosted glass, recycled felt..."
-                  required
+                  required={!formData.moods}
                 />
               </Field>
               <Field>
@@ -199,7 +234,7 @@ Begin your brainstorming now, and present your ideas in the format specified abo
                   value={formData.moods}
                   onChange={handleInputChange}
                   placeholder="E.g., koselig, nordisk, rustikk, hygge, minimalistisk..."
-                  required
+                  required={!formData.materials}
                 />
               </Field>
             </FieldGroup>
@@ -225,17 +260,16 @@ Begin your brainstorming now, and present your ideas in the format specified abo
         {materialIdeas.length > 0 && (
           <div className="mt-8">
             <h2 className="text-xl font-semibold mb-4 text-indigo-700">Innovative Material Ideas</h2>
-            <div className="space-y-4">123
+            <div className="space-y-4">
               {materialIdeas.map((idea, index) => (
                 <Card key={index} className="p-4 bg-indigo-50 border border-indigo-200">
                   <div className="flex justify-between items-start">
                     <h3 className="text-lg font-bold mb-2 text-indigo-600">{idea.name}</h3>
                     <Button
-                      variant="outline"
-                      size="sm"
+                      outline
                       onClick={() => copyToClipboard(idea.name, index)}
                       className="text-indigo-600 hover:text-indigo-800"
-                    >123
+                    >
                       {copiedIndex === index ? (
                         <Check className="w-4 h-4" />
                       ) : (
@@ -257,6 +291,22 @@ Begin your brainstorming now, and present your ideas in the format specified abo
                           height={300}
                           className="w-full h-auto transition-transform duration-300 group-hover:scale-110"
                         />
+                        <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center space-x-4">
+                          <Button
+                            onClick={() => handleDownload(imageUrls[index], idea.name)}
+                            className="bg-white text-indigo-600 hover:bg-indigo-100"
+                          >
+                            <Download className="mr-2 h-4 w-4" />
+                            Download
+                          </Button>
+                          <Button
+                            onClick={() => openFullscreen(imageUrls[index])}
+                            className="bg-white text-indigo-600 hover:bg-indigo-100"
+                          >
+                            <Maximize2 className="mr-2 h-4 w-4" />
+                            Full Screen
+                          </Button>
+                        </div>
                       </div>
                     ) : (
                       <Button
@@ -284,6 +334,26 @@ Begin your brainstorming now, and present your ideas in the format specified abo
           </div>
         )}
       </main>
+
+      {fullscreenImage && (
+        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
+          <div className="relative w-[90vw] h-[90vh] max-w-4xl max-h-[90vh]">
+            <Image
+              src={fullscreenImage}
+              alt="Fullscreen preview"
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
+              className="rounded-lg object-contain"
+            />
+            <Button
+              onClick={closeFullscreen}
+              className="absolute top-2 right-2 bg-white text-indigo-600 hover:bg-indigo-100"
+            >
+              <X className="h-6 w-6" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
