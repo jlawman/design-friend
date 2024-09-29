@@ -5,16 +5,18 @@ import { Field, FieldGroup, Fieldset, Label } from '@/components/ui/fieldset';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2, Download, Maximize2, X } from 'lucide-react';
+import { Loader2, Download, Maximize2, X, ImageIcon, XCircleIcon } from 'lucide-react';
 import { toast, Toaster } from 'sonner';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export default function Home() {
   const [formData, setFormData] = useState({
     prompt: '',
     numImages: 1,
+    enhance: false,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<Array<{url: string, width: number, height: number}>>([]);
@@ -22,19 +24,72 @@ export default function Home() {
   const [isDownloading, setIsDownloading] = useState<number | null>(null);
   const [isImageLoading, setIsImageLoading] = useState<boolean[]>([]);
   const [isFullscreenLoading, setIsFullscreenLoading] = useState(true);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 
-  const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
+  const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement | HTMLSelectElement> | { target: { name: string; checked: boolean } }) => {
+    const { name, value, checked } = e.target as { name: string; value?: string; checked?: boolean };
     setFormData(prevData => ({
       ...prevData,
-      [name]: name === 'numImages' ? parseInt(value, 10) : value
+      [name]: name === 'numImages' ? parseInt(value!, 10) : (name === 'enhance' ? checked : value)
     }));
+  };
+
+  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('/api/store-image', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await response.json();
+      if (data.url) {
+        setUploadedImage(data.url);
+        toast.success('Image uploaded successfully');
+      } else {
+        toast.error('Failed to upload image');
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast.error('An error occurred while uploading the image');
+    }
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setGeneratedImages([]);
+
+    let finalPrompt = formData.prompt;
+
+    if (formData.enhance) {
+      try {
+        const enhanceResponse = await fetch('/api/ask-openai', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: `Enhance the following image prompt with more colorful details and descriptions: "${formData.prompt}"`,
+            model: 'gpt-3.5-turbo', // You can change this to your preferred model
+          }),
+        });
+
+        const enhanceData = await enhanceResponse.json();
+        if (enhanceData.result) {
+          finalPrompt = enhanceData.result;
+          toast.success('Prompt enhanced successfully');
+        }
+      } catch (error) {
+        console.error('Error enhancing prompt:', error);
+        toast.error('Failed to enhance prompt');
+      }
+    }
 
     try {
       const response = await fetch('/api/generate-images', {
@@ -43,8 +98,9 @@ export default function Home() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          prompt: formData.prompt,
+          prompt: finalPrompt,
           num_images: formData.numImages,
+          image_url: uploadedImage,
         }),
       });
 
@@ -125,6 +181,56 @@ export default function Home() {
                 </option>
               ))}
             </Select>
+          </Fieldset>
+          <Fieldset>
+            <Label>Upload Reference Image (Optional)</Label>
+            <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
+              {uploadedImage ? (
+                <div className="relative">
+                  <img src={uploadedImage} alt="Uploaded" className="max-h-48 rounded-lg" />
+                  <button
+                    type="button"
+                    onClick={() => setUploadedImage(null)}
+                    className="absolute -top-2 -right-2 text-red-500 hover:text-red-700"
+                  >
+                    <XCircleIcon className="h-6 w-6" />
+                  </button>
+                </div>
+              ) : (
+                <div className="text-center">
+                  <ImageIcon className="mx-auto h-12 w-12 text-gray-300" />
+                  <div className="mt-4 flex text-sm leading-6 text-gray-600">
+                    <label
+                      htmlFor="file-upload"
+                      className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500"
+                    >
+                      <span>Upload a file</span>
+                      <input
+                        id="file-upload"
+                        name="file-upload"
+                        type="file"
+                        className="sr-only"
+                        onChange={handleFileUpload}
+                        accept="image/*"
+                      />
+                    </label>
+                    <p className="pl-1">or drag and drop</p>
+                  </div>
+                  <p className="text-xs leading-5 text-gray-600">PNG, JPG up to 10MB</p>
+                </div>
+              )}
+            </div>
+          </Fieldset>
+          <Fieldset>
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="enhance"
+                name="enhance"
+                checked={formData.enhance}
+                onCheckedChange={(checked) => handleInputChange({ target: { name: 'enhance', checked: checked as boolean } })}
+              />
+              <Label htmlFor="enhance">Enhance prompt (we&apos;ll automatically add more descriptions to help make the final image more vivid - adds +5 seconds processing time)</Label>
+            </div>
           </Fieldset>
           <Button 
             className="mt-8 w-full" 
