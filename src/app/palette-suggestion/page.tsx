@@ -34,7 +34,7 @@ function useClickOutside(ref: React.RefObject<HTMLElement>, handler: () => void)
 export default function Home() {
   const [response, setResponse] = useState('');
   const [formData, setFormData] = useState({
-    originalMoodDescription: 'Calm and serene beach at sunset',
+    originalMoodDescription: 'Cozy cafe with warm lighting and rustic wooden furniture',
     timeTaken: 0,
     newColorsCount: 5, // Add this new state
   });

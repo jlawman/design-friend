@@ -330,7 +330,7 @@ Begin your brainstorming now, and present your ideas in the format specified abo
                       name="moods" 
                       value={formData.moods}
                       onChange={handleInputChange}
-                      placeholder="E.g., koselig, nordisk, rustikk, hygge, minimalistisk..."
+                      placeholder="E.g., cozy, rustic, hygge, minimalist..."
                       required={activeTab === 'text'}
                     />
                   </Field>
