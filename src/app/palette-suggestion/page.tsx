@@ -223,7 +223,7 @@ Enclose your entire response within <color_palette_response> tags.`,
           </Fieldset>
           <Fieldset>
             <Label>Number of New Colors</Label>
-            <Text>Select how many new colors you want to generate</Text>
+            <Text>Select how many colors you want in the palette</Text>
             <Select
               name="newColorsCount"
               value={formData.newColorsCount.toString()}
