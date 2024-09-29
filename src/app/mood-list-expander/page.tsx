@@ -6,7 +6,7 @@ import { Select } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, WandSparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import React from 'react';
 import { Fragment, useState } from 'react';
@@ -212,7 +212,7 @@ Remember to stay true to the spirit of the original descriptions while offering 
               </>
             ) : (
               <>
-                <Send className="mr-2 h-4 w-4" />
+                <WandSparkles className="mr-2 h-4 w-4" />
                 Get Mood Suggestions
               </>
             )}

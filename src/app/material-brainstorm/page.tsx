@@ -5,7 +5,7 @@ import { Field, FieldGroup, Fieldset, Label } from '@/components/ui/fieldset';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2, Send, Copy, Check, ImageIcon, Download, Maximize2, X, XCircleIcon, WandSparkles } from 'lucide-react';
+import { Loader2, Wand2Icon, Copy, Check, ImageIcon, Download, Maximize2, X, XCircleIcon, WandSparkles } from 'lucide-react';
 import React from 'react';
 import { Fragment, useState } from 'react';
 import { Description } from '@/components/ui/fieldset';
@@ -396,7 +396,7 @@ Begin your brainstorming now, and present your ideas in the format specified abo
               </>
             ) : (
               <>
-                <Send className="mr-2 h-4 w-4" />
+                <Wand2Icon className="mr-2 h-4 w-4" />
                 Get Material Ideas
               </>
             )}

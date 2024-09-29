@@ -6,7 +6,7 @@ import { Select } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, WandSparkles } from 'lucide-react';
 import { toast, Toaster } from 'sonner';
 import { Copy, Check } from 'lucide-react';
 import { HelpCircle } from 'lucide-react'; // Add this import
@@ -194,7 +194,7 @@ Provide your cleaned-up email text in <result></result> tags.`,
               </>
             ) : (
               <>
-                <Send className="mr-2 h-4 w-4" />
+                <WandSparkles className="mr-2 h-4 w-4" />
                 Clean up
               </>
             )}

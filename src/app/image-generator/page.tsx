@@ -316,7 +316,10 @@ Present your response in the following format:
                 Generating Images...
               </>
             ) : (
-              'Generate Images'
+              <>
+                <Wand2Icon className="mr-2 h-4 w-4" />
+                Generate Images
+              </>
             )}
           </Button>
         </form>
