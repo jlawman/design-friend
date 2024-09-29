@@ -208,12 +208,12 @@ Present your response in the following format:
       <Toaster richColors />
       <main className="w-full max-w-4xl mx-auto p-8 bg-white rounded-lg shadow-lg">
         <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Image Generator</h1>
-        <Text className="text-center mb-6">Generate images based on a prompt. Just describe the image you want. Optionally enhance your prompt to add more details, or add a reference image to guide the new images.</Text>
+        <Text className="text-center mb-6">Generate images based on a description. Just describe the image you want. Optionally enhance your image description to add more details, or add a reference image to guide the new images.</Text>
         <form onSubmit={handleSubmit} className="space-y-6">
           <Fieldset>
             <FieldGroup>
               <Field>
-                <Label>Prompt</Label>
+                <Label>Image Description</Label>
                 <Textarea 
                   rows={3}
                   name="prompt" 
@@ -235,9 +235,9 @@ Present your response in the following format:
                   ) : (
                     <Wand2Icon className="h-4 w-4 mr-2" />
                   )}
-                  Enhance Prompt
+                  Expand Description
                 </Button>
-                <Text className="text-sm text-gray-500">(Click this to add more details to your prompt which can improve the quality of the generated image.)</Text>
+                <Text className="text-sm text-gray-500">(Click this to add more details to your description which can improve the quality of the generated image.)</Text>
               </Field>
             </FieldGroup>
           </Fieldset>
