@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useState, useCallback } from 'react';
 import { Field, FieldGroup, Fieldset, Label } from '@/components/ui/fieldset';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -10,6 +10,7 @@ import { toast, Toaster } from 'sonner';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
+import { useDropzone } from 'react-dropzone';
 
 export default function Home() {
   const [formData, setFormData] = useState({
@@ -24,6 +25,7 @@ export default function Home() {
   const [isFullscreenLoading, setIsFullscreenLoading] = useState(true);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isEnhancing, setIsEnhancing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement | HTMLSelectElement> | { target: { name: string; checked: boolean } }) => {
     const { name, value, checked } = e.target as { name: string; value?: string; checked?: boolean };
@@ -33,13 +35,14 @@ export default function Home() {
     }));
   };
 
-  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+    const file = acceptedFiles[0];
     if (!file) return;
 
     const formData = new FormData();
     formData.append('file', file);
 
+    setIsUploading(true);
     try {
       const response = await fetch('/api/store-image', {
         method: 'POST',
@@ -56,8 +59,18 @@ export default function Home() {
     } catch (error) {
       console.error('Error uploading image:', error);
       toast.error('An error occurred while uploading the image');
+    } finally {
+      setIsUploading(false);
     }
-  };
+  }, []);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'image/*': ['.jpeg', '.png', '.jpg', '.gif']
+    },
+    maxSize: 10 * 1024 * 1024, // 10MB
+  });
 
   const handleEnhancePrompt = async () => {
     setIsEnhancing(true);
@@ -197,6 +210,7 @@ Present your response in the following format:
                 />
                 <Button
                   type="button"
+                  plain
                   onClick={handleEnhancePrompt}
                   disabled={isEnhancing || !formData.prompt}
                   className="mt-2"
@@ -227,35 +241,39 @@ Present your response in the following format:
           </Fieldset>
           <Fieldset>
             <Label>Upload Reference Image (Optional)</Label>
-            <div className="mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10">
+            <div {...getRootProps()} className={`mt-2 flex justify-center rounded-lg border border-dashed px-6 py-10 ${isDragActive ? 'border-indigo-600 bg-indigo-50' : 'border-gray-900/25'}`}>
               {uploadedImage ? (
                 <div className="relative">
-                  <img src={uploadedImage} alt="Uploaded" className="max-h-48 rounded-lg" />
+                  <Image 
+                    src={uploadedImage} 
+                    alt="Uploaded" 
+                    className="max-h-48 rounded-lg" 
+                    width={192} // Added width property
+                    height={192} // Added height property for aspect ratio
+                  />
                   <button
                     type="button"
-                    onClick={() => setUploadedImage(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setUploadedImage(null);
+                    }}
                     className="absolute -top-2 -right-2 text-red-500 hover:text-red-700"
                   >
                     <XCircleIcon className="h-6 w-6" />
                   </button>
                 </div>
+              ) : isUploading ? (
+                <div className="text-center">
+                  <Loader2 className="mx-auto h-12 w-12 text-indigo-600 animate-spin" />
+                  <p className="mt-4 text-sm text-gray-600">Uploading image...</p>
+                </div>
               ) : (
                 <div className="text-center">
                   <ImageIcon className="mx-auto h-12 w-12 text-gray-300" />
                   <div className="mt-4 flex text-sm leading-6 text-gray-600">
-                    <label
-                      htmlFor="file-upload"
-                      className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500"
-                    >
+                    <label className="relative cursor-pointer rounded-md font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500">
                       <span>Upload a file</span>
-                      <input
-                        id="file-upload"
-                        name="file-upload"
-                        type="file"
-                        className="sr-only"
-                        onChange={handleFileUpload}
-                        accept="image/*"
-                      />
+                      <input {...getInputProps()} />
                     </label>
                     <p className="pl-1">or drag and drop</p>
                   </div>
