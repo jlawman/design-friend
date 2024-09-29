@@ -5,19 +5,23 @@ export async function POST(req: NextRequest) {
   console.log('POST request received');
   try {
     const body = await req.json();
-    console.log('Request body:', body);
+    //console.log('Request body:', body);
 
-    const { prompt, image_url, num_images = 1 } = body;
-    console.log('Extracted parameters:', { prompt, image_url, num_images });
+    const { prompt, image_url, num_images = 1, realism = false } = body;
+    console.log('Extracted parameters:', { prompt, image_url, num_images, realism });
 
     let endpoint, input;
 
-    if (image_url) {
-      console.log('Image URL provided, using image-to-image endpoint');
+    if (realism) {
+      console.log('****Using realism model****');
+      endpoint = "fal-ai/flux-realism";
+      input = { prompt, num_images };
+    } else if (image_url) {
+      console.log('Using standard image-to-image endpoint');
       endpoint = "fal-ai/flux/dev/image-to-image";
       input = { image_url, prompt, num_images };
     } else {
-      console.log('No image URL, using text-to-image endpoint');
+      console.log('Using standard text-to-image endpoint');
       endpoint = "fal-ai/flux/dev";
       input = { prompt, num_images };
     }

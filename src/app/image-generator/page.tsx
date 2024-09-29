@@ -11,11 +11,13 @@ import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { useDropzone } from 'react-dropzone';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export default function Home() {
   const [formData, setFormData] = useState({
     prompt: '',
     numImages: 1,
+    realism: false,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<Array<{url: string, width: number, height: number}>>([]);
@@ -26,6 +28,7 @@ export default function Home() {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'aesthetics' | 'realism'>('aesthetics');
 
   const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement | HTMLSelectElement> | { target: { name: string; checked: boolean } }) => {
     const { name, value, checked } = e.target as { name: string; value?: string; checked?: boolean };
@@ -133,6 +136,9 @@ Present your response in the following format:
 
     let finalPrompt = formData.prompt;
 
+    // Update the realism value based on the active tab
+    const isRealism = activeTab === 'realism';
+
     try {
       const response = await fetch('/api/generate-images', {
         method: 'POST',
@@ -143,6 +149,7 @@ Present your response in the following format:
           prompt: finalPrompt,
           num_images: formData.numImages,
           image_url: uploadedImage,
+          realism: isRealism, // Add this line to send the realism value
         }),
       });
 
@@ -239,49 +246,65 @@ Present your response in the following format:
               ))}
             </Select>
           </Fieldset>
-          <Fieldset>
-            <Label>Upload Reference Image (Optional)</Label>
-            <div {...getRootProps()} className={`mt-2 flex justify-center rounded-lg border border-dashed px-6 py-10 ${isDragActive ? 'border-indigo-600 bg-indigo-50' : 'border-gray-900/25'}`}>
-              {uploadedImage ? (
-                <div className="relative">
-                  <Image 
-                    src={uploadedImage} 
-                    alt="Uploaded" 
-                    className="max-h-48 rounded-lg" 
-                    width={192} // Added width property
-                    height={192} // Added height property for aspect ratio
-                  />
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setUploadedImage(null);
-                    }}
-                    className="absolute -top-2 -right-2 text-red-500 hover:text-red-700"
-                  >
-                    <XCircleIcon className="h-6 w-6" />
-                  </button>
+          <Field>
+            <Label className="font-semibold">Generation Type</Label>
+            </Field>
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'aesthetics' | 'realism')}>
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="aesthetics">Optimized for Aesthetics</TabsTrigger>
+              <TabsTrigger value="realism">Optimized for Realism</TabsTrigger>
+            </TabsList>
+            <TabsContent value="aesthetics">
+              <Text className="mb-2">Generate any type of image optimized for pleasing aesthetics. With this option, you can also pass in an optional reference image to guide the generation.</Text>
+              <Fieldset>
+                <Label>Upload Reference Image (Optional)</Label>
+                <div {...getRootProps()} className={`mt-2 flex justify-center rounded-lg border border-dashed px-6 py-10 ${isDragActive ? 'border-indigo-600 bg-indigo-50' : 'border-gray-900/25'}`}>
+                  {uploadedImage ? (
+                    <div className="relative">
+                      <Image 
+                        src={uploadedImage} 
+                        alt="Uploaded" 
+                        className="max-h-48 rounded-lg" 
+                        width={192} // Added width property
+                        height={192} // Added height property for aspect ratio
+                      />
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setUploadedImage(null);
+                        }}
+                        className="absolute -top-2 -right-2 text-red-500 hover:text-red-700"
+                      >
+                        <XCircleIcon className="h-6 w-6" />
+                      </button>
+                    </div>
+                  ) : isUploading ? (
+                    <div className="text-center">
+                      <Loader2 className="mx-auto h-12 w-12 text-indigo-600 animate-spin" />
+                      <p className="mt-4 text-sm text-gray-600">Uploading image...</p>
+                    </div>
+                  ) : (
+                    <div className="text-center">
+                      <ImageIcon className="mx-auto h-12 w-12 text-gray-300" />
+                      <div className="mt-4 flex text-sm leading-6 text-gray-600">
+                        <label className="relative cursor-pointer rounded-md font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500">
+                          <span>Upload a file</span>
+                          <input {...getInputProps()} />
+                        </label>
+                        <p className="pl-1">or drag and drop</p>
+                      </div>
+                      <p className="text-xs leading-5 text-gray-600">PNG, JPG up to 10MB</p>
+                    </div>
+                  )}
                 </div>
-              ) : isUploading ? (
-                <div className="text-center">
-                  <Loader2 className="mx-auto h-12 w-12 text-indigo-600 animate-spin" />
-                  <p className="mt-4 text-sm text-gray-600">Uploading image...</p>
-                </div>
-              ) : (
-                <div className="text-center">
-                  <ImageIcon className="mx-auto h-12 w-12 text-gray-300" />
-                  <div className="mt-4 flex text-sm leading-6 text-gray-600">
-                    <label className="relative cursor-pointer rounded-md font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500">
-                      <span>Upload a file</span>
-                      <input {...getInputProps()} />
-                    </label>
-                    <p className="pl-1">or drag and drop</p>
-                  </div>
-                  <p className="text-xs leading-5 text-gray-600">PNG, JPG up to 10MB</p>
-                </div>
-              )}
-            </div>
-          </Fieldset>
+              </Fieldset>
+            </TabsContent>
+            <TabsContent value="realism">
+              <Text className="mb-2">Choose this if you want to have maximize the realism of the image. It is especially useful if people are in the image, but no reference image is possible.</Text>
+            </TabsContent>
+          </Tabs>
+
           <Button 
             className="mt-8 w-full" 
             type="submit" 
