@@ -33,6 +33,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Message is required' }, { status: 400 });
     }
 
+    // Add word count check
+    const wordCount = message.trim().split(/\s+/).length;
+    if (wordCount > 2000) {
+      console.warn('Request rejected: Message exceeds 2000 words');
+      return NextResponse.json({ error: 'Message too long. Please reduce the length of your message.' }, { status: 400 });
+    }
+
     if (!model) {
       console.warn('Request rejected: Model is required');
       return NextResponse.json({ error: 'Model is required' }, { status: 400 });
