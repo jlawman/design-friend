@@ -254,7 +254,7 @@ Present your response in the following format:
             <TabsContent value="aesthetics">
               <Text className="mb-2">Generate any type of image optimized for pleasing aesthetics. With this option, you can also pass in an optional reference image to guide the generation.</Text>
               <Fieldset className="mt-4">
-                <Label>Number of Images</Label>
+                <Label>Number of Generated Images</Label>
                 <Select
                   name="numImages"
                   value={formData.numImages.toString()}
