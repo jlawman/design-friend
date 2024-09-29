@@ -145,12 +145,10 @@ Provide your cleaned-up email text in <result></result> tags.`,
     });
   };
 
-
-
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 pt-12 pb-24">
       <Toaster richColors />
-      <main className="w-full max-w-4xl p-8 bg-white rounded-lg shadow-lg mt-6">
+      <main className="w-full max-w-4xl mx-auto p-8 bg-white rounded-lg shadow-lg">
         <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Multilingual Email Check</h1>
         <Text>Struggling to write native-sounding emails in a particular language? Copy your email here, and we&apos;ll check it for non-native language and polish it up for you.</Text>
         <form onSubmit={handleSubmit} className="space-y-6 mt-6">

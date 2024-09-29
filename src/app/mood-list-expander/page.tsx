@@ -146,9 +146,9 @@ Remember to stay true to the spirit of the original descriptions while offering 
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 pt-12 pb-24">
       <Toaster richColors />
-      <main className="w-full max-w-2xl p-8 bg-white rounded-lg shadow-lg">
+      <main className="w-full max-w-4xl mx-auto p-8 bg-white rounded-lg shadow-lg">
         <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Mood Description Expander</h1>
         <form onSubmit={handleSubmit} className="space-y-6">
           <Fieldset>

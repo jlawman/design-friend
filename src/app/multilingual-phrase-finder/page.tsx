@@ -131,9 +131,9 @@ Ensure that your suggestions and descriptions are clear, accurate, and helpful f
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12">
       <Toaster richColors />
-      <main className="w-full max-w-2xl p-8 bg-white rounded-lg shadow-lg">
+      <main className="w-full max-w-2xl mx-auto p-8 bg-white rounded-lg shadow-lg">
         <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Multilingual Phrase Finder</h1>
         <form onSubmit={handleSubmit} className="space-y-6">
           <Fieldset>
