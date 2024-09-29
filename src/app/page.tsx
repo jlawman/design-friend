@@ -4,7 +4,7 @@ import { MagnifyingGlassIcon, BeakerIcon, ChatBubbleLeftRightIcon, ArrowsRightLe
 
 const actions = [
   {
-    title: 'Multilingual Email Check',
+    title: 'Email Check',
     href: '/email-check',
     icon: ChatBubbleLeftRightIcon,
     iconForeground: 'text-blue-700',
@@ -20,7 +20,7 @@ const actions = [
     description: 'Expand and explore mood-related word lists.',
   },
   {
-    title: 'Multilingual Phrase Finder',
+    title: 'Phrase Finder',
     href: '/multilingual-phrase-finder',
     icon: MagnifyingGlassIcon,
     iconForeground: 'text-green-700',
@@ -44,12 +44,12 @@ const actions = [
     description: 'Create images based on a prompt. Just describe the image you want.',
   },
   {
-    title: 'E-A-T Content Enhancer',
-    href: '/eat-content-enhancer',
+    title: 'Material Brainstorm',
+    href: '/material-brainstorm',
     icon: ShieldCheckIcon,
     iconForeground: 'text-indigo-700',
     iconBackground: 'bg-indigo-50',
-    description: 'Boost E-A-T signals in your content to improve credibility.',
+    description: 'Brainstorm materials for your design projects.',
   },
 ];
 
