@@ -75,7 +75,7 @@ export default function Home() {
       <div className="w-full max-w-4xl">
         {['Visual Tools', 'Writing Tools'].map((sectionTitle, index) => (
           <div key={sectionTitle}>
-            <div className={`mt-2 ${index > 0 ? 'border-t border-gray-200' : ''} pt-8`}>
+            <div className={` ${index > 0 ? 'mt-8 border-t border-gray-200' : 'mt-2'} pt-8`}>
               <h2 className="text-xl font-semibold text-gray-900 mb-4">{sectionTitle}</h2>
             </div>
             <div className="divide-y divide-gray-200 overflow-hidden rounded-lg bg-gray-200 shadow sm:grid sm:grid-cols-3 sm:gap-px sm:divide-y-0">
