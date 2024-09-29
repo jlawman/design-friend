@@ -237,6 +237,7 @@ Present your response in the following format:
                   )}
                   Enhance Prompt
                 </Button>
+                <Text className="text-sm text-gray-500">(Click this to add more details to your prompt which can improve the quality of the generated image.)</Text>
               </Field>
             </FieldGroup>
           </Fieldset>
