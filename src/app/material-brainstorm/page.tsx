@@ -1,0 +1,289 @@
+'use client';
+
+import { ChangeEvent, FormEvent, useRef, useEffect } from 'react';
+import { Field, FieldGroup, Fieldset, Label } from '@/components/ui/fieldset';
+import { Text } from '@/components/ui/text';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Loader2, Send, Copy, Check, ImageIcon } from 'lucide-react';
+import React from 'react';
+import { Fragment, useState } from 'react';
+import { Description } from '@/components/ui/fieldset';
+import { Card } from '@/components/ui/card';
+import { toast, Toaster } from 'sonner';
+import Image from 'next/image';
+
+export default function Home() {
+  const [response, setResponse] = useState('');
+  const [formData, setFormData] = useState({
+    materials: '',
+    moods: '',
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const [materialIdeas, setMaterialIdeas] = useState<{ name: string; description: string; relation: string }[]>([]);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [isImageLoading, setIsImageLoading] = useState<boolean[]>([]);
+
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prevData => ({
+      ...prevData,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/ask-openai', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: `You are a creative materials expert tasked with brainstorming new material ideas based on given materials and moods. Your goal is to generate innovative and unique material suggestions that combine elements from the provided inputs. This will be used by a designer who is trying to come up with materials to use in a client project.
+
+First, consider the following list of materials:
+<materials>
+${formData.materials}
+</materials>
+
+Now, consider these moods or atmospheres:
+<moods>
+${formData.moods}
+</moods>
+
+Using these inputs as inspiration, brainstorm new material ideas that capture the essence of both the materials and moods provided. Consider how different materials might be combined, transformed, or reimagined to evoke the given moods. Think about textures, colors, patterns, and sensory experiences that could be created.
+
+For each new material idea, provide:
+1. A name for the material
+2. A brief description of its properties and appearance
+3. An explanation of how it relates to the input materials and moods
+
+Present your ideas in a formatted as follows:
+
+<result>
+<material1_idea>
+<name>[Material Name]</name>
+<description>[Brief description of the material]</description>
+<relation>[Explanation of how it relates to inputs]</relation>
+</material1_idea>
+
+<material2_idea>
+<name>[Material Name]</name>
+<description>[Brief description of the material]</description>
+<relation>[Explanation of how it relates to inputs]</relation>
+</material2_idea>
+
+..
+
+<material5_idea>
+<name>[Material Name]</name>
+<description>[Brief description of the material]</description>
+<relation>[Explanation of how it relates to inputs]</relation>
+</material5_idea>
+</result>
+
+Generate 5 unique material ideas. Be creative and don't hesitate to combine unexpected elements or propose unconventional concepts. However, these should make sense in a context where a designer in the Nordic region will be using them to help create a space for their client.
+
+Begin your brainstorming now, and present your ideas in the format specified above.`,          
+          model: 'claude-3.5-sonnet', 
+        }),
+      });
+      const data = await response.json();
+      
+      // Parse material ideas from the response
+      const materialMatches = data.result.match(/<material\d+_idea>([\s\S]*?)<\/material\d+_idea>/g);
+      if (materialMatches) {
+        const extractedMaterials = materialMatches.map((match: string) => {
+          const name = match.match(/<name>([\s\S]*?)<\/name>/)?.[1].trim() || '';
+          const description = match.match(/<description>([\s\S]*?)<\/description>/)?.[1].trim() || '';
+          const relation = match.match(/<relation>([\s\S]*?)<\/relation>/)?.[1].trim() || '';
+          return { name, description, relation };
+        });
+        setMaterialIdeas(extractedMaterials);
+      }
+      setResponse(data.result);
+    } catch (error) {
+      console.error('Error calling LLMs:', error);
+      setResponse('Error occurred while calling OpenAI');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+  // Add this new ref
+  const responseRef = useRef<HTMLDivElement>(null);
+
+  // Add this new useEffect hook
+  useEffect(() => {
+    if (response && responseRef.current) {
+      responseRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [response]);
+
+  const copyToClipboard = (text: string, index: number) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedIndex(index);
+      toast.success('Copied to clipboard');
+      setTimeout(() => setCopiedIndex(null), 2000);
+    }).catch(err => {
+      console.error('Failed to copy: ', err);
+    });
+  };
+
+  const generateImage = async (description: string, index: number) => {
+    setIsImageLoading(prev => {
+      const newLoading = [...prev];
+      newLoading[index] = true;
+      return newLoading;
+    });
+
+    try {
+      const response = await fetch('/api/generate-images', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ prompt: description }),
+      });
+      const data = await response.json();
+      
+      setImageUrls(prev => {
+        const newUrls = [...prev];
+        newUrls[index] = data.url;
+        return newUrls;
+      });
+    } catch (error) {
+      console.error('Error generating image:', error);
+      toast.error('Failed to generate image');
+    } finally {
+      setIsImageLoading(prev => {
+        const newLoading = [...prev];
+        newLoading[index] = false;
+        return newLoading;
+      });
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <Toaster richColors />
+      <main className="w-full max-w-2xl p-8 bg-white rounded-lg shadow-lg">
+        <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Material Idea Generator</h1>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <Fieldset>
+            <Text>Enter materials and moods, and we&apos;ll suggest new material ideas. Use whichever language you would like.</Text>
+            <FieldGroup>
+              <Field>
+                <Label>Materials</Label>
+                <Description className="mb-2">List existing materials or material properties.</Description>
+                <Textarea 
+                  rows={3}
+                  name="materials" 
+                  value={formData.materials}
+                  onChange={handleInputChange}
+                  placeholder="E.g., birch wood, brushed steel, frosted glass, recycled felt..."
+                  required
+                />
+              </Field>
+              <Field>
+                <Label>Moods or Atmospheres</Label>
+                <Description className="mb-2">Describe desired moods or atmospheres.</Description>
+                <Textarea 
+                  rows={3}
+                  name="moods" 
+                  value={formData.moods}
+                  onChange={handleInputChange}
+                  placeholder="E.g., koselig, nordisk, rustikk, hygge, minimalistisk..."
+                  required
+                />
+              </Field>
+            </FieldGroup>
+          </Fieldset>
+          <Button 
+            className="mt-8 w-full" 
+            type="submit" 
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Generating ideas...
+              </>
+            ) : (
+              <>
+                <Send className="mr-2 h-4 w-4" />
+                Get Material Ideas
+              </>
+            )}
+          </Button>
+        </form>
+        {materialIdeas.length > 0 && (
+          <div className="mt-8">
+            <h2 className="text-xl font-semibold mb-4 text-indigo-700">Innovative Material Ideas</h2>
+            <div className="space-y-4">123
+              {materialIdeas.map((idea, index) => (
+                <Card key={index} className="p-4 bg-indigo-50 border border-indigo-200">
+                  <div className="flex justify-between items-start">
+                    <h3 className="text-lg font-bold mb-2 text-indigo-600">{idea.name}</h3>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => copyToClipboard(idea.name, index)}
+                      className="text-indigo-600 hover:text-indigo-800"
+                    >123
+                      {copiedIndex === index ? (
+                        <Check className="w-4 h-4" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </div>
+                  <div className="prose prose-stone mt-2">
+                    <p><strong>Description:</strong> {idea.description}</p>
+                    <p><strong>Relation to input:</strong> {idea.relation}</p>
+                  </div>
+                  <div className="mt-4">
+                    {imageUrls[index] ? (
+                      <div className="relative group overflow-hidden rounded-lg">
+                        <Image
+                          src={imageUrls[index]}
+                          alt={`Generated image for ${idea.name}`}
+                          width={300}
+                          height={300}
+                          className="w-full h-auto transition-transform duration-300 group-hover:scale-110"
+                        />
+                      </div>
+                    ) : (
+                      <Button
+                        onClick={() => generateImage(idea.description, index)}
+                        disabled={isImageLoading[index]}
+                        className="w-full"
+                      >
+                        {isImageLoading[index] ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Generating image...
+                          </>
+                        ) : (
+                          <>
+                            <ImageIcon className="mr-2 h-4 w-4" />
+                            Generate Image
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

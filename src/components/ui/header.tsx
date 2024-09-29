@@ -15,6 +15,7 @@ export default function Header() {
     { name: 'Multilingual Phrase Finder', href: '/multilingual-phrase-finder' },
     { name: 'Palette Suggestion', href: '/palette-suggestion' },
     { name: 'Meta Description Brainstorm', href: '/meta-description-brainstorm' },
+    { name: 'Image Generator', href: '/image-generator' },
     { name: 'E-A-T Content Enhancer', href: '/eat-content-enhancer' },
   ]
 

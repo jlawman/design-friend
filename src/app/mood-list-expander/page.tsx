@@ -11,7 +11,6 @@ import ReactMarkdown from 'react-markdown';
 import React from 'react';
 import { Fragment, useState } from 'react';
 import { Description } from '@/components/ui/fieldset';
-import { LinkIcon } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { toast, Toaster } from 'sonner';
 import { Copy, Check } from 'lucide-react';
@@ -245,11 +244,7 @@ Remember to stay true to the spirit of the original descriptions while offering 
                 </Card>
               ))}
             </div>
-            {formData.timeTaken > 0 && (
-              <Text className="text-xs text-gray-500 mt-4">
-                Response time: {formData.timeTaken}s
-              </Text>
-            )}
+
           </div>
         )}
       </main>

@@ -7,19 +7,14 @@ import { Text } from '@/components/ui/text';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Loader2, Send } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
 import React from 'react';
-import { Fragment, useState } from 'react';
-import { Description } from '@/components/ui/fieldset';
-import { LinkIcon } from 'lucide-react';
-import { Card } from '@/components/ui/card';
-import { toast, Toaster } from 'sonner';
-import { Copy, Check } from 'lucide-react';
+import { useState } from 'react';
+import { Toaster } from 'sonner';
 import { ChromePicker } from 'react-color';
 import { motion } from 'framer-motion';
 import { Palette } from 'lucide-react';
 import tinycolor from 'tinycolor2';
-import { Switch } from '@/components/ui/switch'; // Add this import
+import { Switch } from '@/components/ui/switch';
 
 // Add this custom hook at the top of the file, outside of the component
 function useClickOutside(ref: React.RefObject<HTMLElement>, handler: () => void) {
@@ -164,14 +159,6 @@ Enclose your entire response within <color_palette_response> tags.`,
       responseRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [response]);
-
-  const copyToClipboard = (text: string, index: number) => {
-    navigator.clipboard.writeText(text).then(() => {
-      toast.success('Copied to clipboard');
-    }).catch(err => {
-      console.error('Failed to copy: ', err);
-    });
-  };
 
   const getTextColor = (bgColor: string) => {
     return tinycolor(bgColor).isLight() ? '#000000' : '#FFFFFF';

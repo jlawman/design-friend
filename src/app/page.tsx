@@ -36,12 +36,12 @@ const actions = [
     description: 'Get color palette suggestions for your designs.',
   },
   {
-    title: 'Meta Description Brainstorm',
-    href: '/meta-description-brainstorm',
+    title: 'Image Generator',
+    href: '/image-generator',
     icon: ArrowsRightLeftIcon,
     iconForeground: 'text-yellow-700',
     iconBackground: 'bg-yellow-50',
-    description: 'Create varied meta descriptions for A/B testing.',
+    description: 'Create images based on a prompt. Just describe the image you want.',
   },
   {
     title: 'E-A-T Content Enhancer',
