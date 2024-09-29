@@ -65,17 +65,17 @@ export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-start pt-24 p-6 sm:p-24">
       <div className="text-center mb-8 sm:mb-12">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
+        <h1 className="hidden sm:block text-3xl sm:text-4xl font-extrabold text-gray-900 sm:text-5xl sm:tracking-tight lg:text-6xl">
           Design Venn
         </h1>
-        <p className="mt-3 sm:mt-5 text-lg sm:text-xl text-gray-500">
+        <p className="mt-0 sm:mt-5 text-lg sm:text-xl text-gray-500">
           A collection of AI powered tools for Norwegian interior designers.
         </p>
       </div>
       <div className="w-full max-w-4xl">
         {['Visual Tools', 'Writing Tools'].map((sectionTitle, index) => (
           <div key={sectionTitle}>
-            <div className={`mt-8 ${index > 0 ? 'border-t border-gray-200' : ''} pt-8`}>
+            <div className={`mt-2 ${index > 0 ? 'border-t border-gray-200' : ''} pt-8`}>
               <h2 className="text-xl font-semibold text-gray-900 mb-4">{sectionTitle}</h2>
             </div>
             <div className="divide-y divide-gray-200 overflow-hidden rounded-lg bg-gray-200 shadow sm:grid sm:grid-cols-3 sm:gap-px sm:divide-y-0">
