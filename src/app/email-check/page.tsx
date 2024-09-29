@@ -152,7 +152,7 @@ Provide your cleaned-up email text in <result></result> tags.`,
       <Toaster richColors />
       <main className="w-full max-w-4xl p-8 bg-white rounded-lg shadow-lg mt-6">
         <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Multilingual Email Check</h1>
-        <Text>Struggling to write native-sounding emails in a particular language? Copy your email here, and we'll check it for non-native language and polish it up for you.</Text>
+        <Text>Struggling to write native-sounding emails in a particular language? Copy your email here, and we&apos;ll check it for non-native language and polish it up for you.</Text>
         <form onSubmit={handleSubmit} className="space-y-6 mt-6">
           <Fieldset>
             <Legend>Email Details</Legend>
@@ -210,7 +210,7 @@ Provide your cleaned-up email text in <result></result> tags.`,
                   if (part.startsWith('<correction')) {
                     const match = part.match(/<correction title="([^"]+)">([^<]+)<\/correction>/);
                     if (match) {
-                      const [_, title, text] = match;
+                      const [, title, text] = match;
                       return (
                         <Correction key={index} title={title}>
                           {text}
