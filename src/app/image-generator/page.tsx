@@ -30,7 +30,7 @@ export default function Home() {
   const [isUploading, setIsUploading] = useState(false);
   const [activeTab, setActiveTab] = useState<'aesthetics' | 'realism'>('aesthetics');
 
-  const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement | HTMLSelectElement> | { target: { name: string; checked: boolean } }) => {
+  const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement | HTMLSelectElement> | { target: { name: string; value: string; checked?: boolean } }) => {
     const { name, value, checked } = e.target as { name: string; value?: string; checked?: boolean };
     setFormData(prevData => ({
       ...prevData,
