@@ -1,38 +1,39 @@
 'use client';
 
 import { MagnifyingGlassIcon, BeakerIcon, ChatBubbleLeftRightIcon, ArrowsRightLeftIcon, ShieldCheckIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
+
 const actions = [
   {
-    title: 'Keyword Opportunity Brainstorm',
-    href: '/keyword-opportunity-brainstorm',
-    icon: MagnifyingGlassIcon,
-    iconForeground: 'text-purple-700',
-    iconBackground: 'bg-purple-50',
-    description: 'Analyze seed keywords for long-tail variations with lower competition.',
-  },
-  {
-    title: 'Social Media Post Remixer',
-    href: '/social-media-post-remixer',
-    icon: BeakerIcon,
+    title: 'Multilingual Email Check',
+    href: '/email-check',
+    icon: ChatBubbleLeftRightIcon,
     iconForeground: 'text-blue-700',
     iconBackground: 'bg-blue-50',
-    description: 'Generate remixed versions of social media posts with different angles or tones.',
+    description: 'Check and validate multilingual email content.',
   },
   {
-    title: 'Local SEO Review Response Generator',
-    href: '/local-seo-review-response-generator',
-    icon: ChatBubbleLeftRightIcon,
+    title: 'Mood-List Expander',
+    href: '/mood-list-expander',
+    icon: BeakerIcon,
+    iconForeground: 'text-purple-700',
+    iconBackground: 'bg-purple-50',
+    description: 'Expand and explore mood-related word lists.',
+  },
+  {
+    title: 'Multilingual Phrase Finder',
+    href: '/multilingual-phrase-finder',
+    icon: MagnifyingGlassIcon,
     iconForeground: 'text-green-700',
     iconBackground: 'bg-green-50',
-    description: 'Generate personalized responses for business reviews.',
+    description: 'Find and translate phrases across multiple languages.',
   },
   {
-    title: 'Content Opportunity Brainstorm',
-    href: '/content-opportunity-brainstorm',
+    title: 'Palette Suggestion',
+    href: '/palette-suggestion',
     icon: DocumentTextIcon,
     iconForeground: 'text-orange-700',
     iconBackground: 'bg-orange-50',
-    description: 'Brainstorm content ideas based on search results for a keyword.',
+    description: 'Get color palette suggestions for your designs.',
   },
   {
     title: 'Meta Description Brainstorm',
