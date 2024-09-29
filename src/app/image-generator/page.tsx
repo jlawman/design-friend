@@ -5,18 +5,16 @@ import { Field, FieldGroup, Fieldset, Label } from '@/components/ui/fieldset';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2, Download, Maximize2, X, ImageIcon, XCircleIcon } from 'lucide-react';
+import { Loader2, Download, Maximize2, X, ImageIcon, XCircleIcon, Wand2Icon } from 'lucide-react';
 import { toast, Toaster } from 'sonner';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { Checkbox } from '@/components/ui/checkbox';
 
 export default function Home() {
   const [formData, setFormData] = useState({
     prompt: '',
     numImages: 1,
-    enhance: false,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<Array<{url: string, width: number, height: number}>>([]);
@@ -25,6 +23,7 @@ export default function Home() {
   const [isImageLoading, setIsImageLoading] = useState<boolean[]>([]);
   const [isFullscreenLoading, setIsFullscreenLoading] = useState(true);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [isEnhancing, setIsEnhancing] = useState(false);
 
   const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement | HTMLSelectElement> | { target: { name: string; checked: boolean } }) => {
     const { name, value, checked } = e.target as { name: string; value?: string; checked?: boolean };
@@ -60,36 +59,66 @@ export default function Home() {
     }
   };
 
+  const handleEnhancePrompt = async () => {
+    setIsEnhancing(true);
+    try {
+      const enhanceResponse = await fetch('/api/ask-openai', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: `You are an AI assistant tasked with improving the quality of image generation prompts. Your goal is to enhance the original prompt to create more detailed, vivid, and specific descriptions that will result in higher-quality generated images.
+
+Here is the original prompt you need to improve:
+
+<original_prompt>
+${formData.prompt}
+</original_prompt>
+
+To improve this prompt, follow these guidelines:
+
+1. Add more specific details about the subject, setting, lighting, mood, and style.
+2. Include relevant artistic terms, techniques, or references that could enhance the image quality.
+3. Specify camera angles, perspectives, or composition details if applicable.
+4. Incorporate sensory details to make the description more vivid.
+5. Consider adding time period, cultural context, or thematic elements if relevant.
+6. Ensure the prompt remains coherent and focused on a single, clear concept.
+7. Aim for a length of 2-4 sentences, balancing detail with conciseness.
+
+Now, write an improved version of the original prompt that incorporates these guidelines. Be creative and expansive in your improvements, but make sure to maintain the core idea of the original prompt.
+
+Present your response in the following format:
+
+<result>
+[Insert your improved prompt here]
+</result>`,
+          model: 'gpt-4o-mini', // You can change this to your preferred model
+        }),
+      });
+
+      const enhanceData = await enhanceResponse.json();
+      if (enhanceData.result) {
+        setFormData(prevData => ({
+          ...prevData,
+          prompt: enhanceData.result
+        }));
+        toast.success('Prompt enhanced successfully');
+      }
+    } catch (error) {
+      console.error('Error enhancing prompt:', error);
+      toast.error('Failed to enhance prompt');
+    } finally {
+      setIsEnhancing(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setGeneratedImages([]);
 
     let finalPrompt = formData.prompt;
-
-    if (formData.enhance) {
-      try {
-        const enhanceResponse = await fetch('/api/ask-openai', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            message: `Enhance the following image prompt with more colorful details and descriptions: "${formData.prompt}"`,
-            model: 'gpt-3.5-turbo', // You can change this to your preferred model
-          }),
-        });
-
-        const enhanceData = await enhanceResponse.json();
-        if (enhanceData.result) {
-          finalPrompt = enhanceData.result;
-          toast.success('Prompt enhanced successfully');
-        }
-      } catch (error) {
-        console.error('Error enhancing prompt:', error);
-        toast.error('Failed to enhance prompt');
-      }
-    }
 
     try {
       const response = await fetch('/api/generate-images', {
@@ -151,7 +180,7 @@ export default function Home() {
       <Toaster richColors />
       <main className="w-full max-w-4xl p-8 bg-white rounded-lg shadow-lg">
         <h1 className="text-3xl font-bold mb-6 text-center text-indigo-700">Image Generator</h1>
-        <Text className="text-center mb-6">Generate images based on a prompt. Just describe the image you want.</Text>
+        <Text className="text-center mb-6">Generate images based on a prompt. Just describe the image you want. Optionally enhance your prompt to add more details, or add a reference image to guide the new images.</Text>
         <form onSubmit={handleSubmit} className="space-y-6">
           <Fieldset>
             <FieldGroup>
@@ -164,7 +193,21 @@ export default function Home() {
                   onChange={handleInputChange}
                   placeholder="Describe the image you want to generate..."
                   required
+                  className="w-full"
                 />
+                <Button
+                  type="button"
+                  onClick={handleEnhancePrompt}
+                  disabled={isEnhancing || !formData.prompt}
+                  className="mt-2"
+                >
+                  {isEnhancing ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  ) : (
+                    <Wand2Icon className="h-4 w-4 mr-2" />
+                  )}
+                  Enhance Prompt
+                </Button>
               </Field>
             </FieldGroup>
           </Fieldset>
@@ -219,17 +262,6 @@ export default function Home() {
                   <p className="text-xs leading-5 text-gray-600">PNG, JPG up to 10MB</p>
                 </div>
               )}
-            </div>
-          </Fieldset>
-          <Fieldset>
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="enhance"
-                name="enhance"
-                checked={formData.enhance}
-                onCheckedChange={(checked) => handleInputChange({ target: { name: 'enhance', checked: checked as boolean } })}
-              />
-              <Label htmlFor="enhance">Enhance prompt (we&apos;ll automatically add more descriptions to help make the final image more vivid - adds +5 seconds processing time)</Label>
             </div>
           </Fieldset>
           <Button 
