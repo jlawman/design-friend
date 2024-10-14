@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       input = { image_url, prompt, num_images };
     } else {
       console.log('Using standard text-to-image endpoint');
-      endpoint = "fal-ai/flux/dev";
+      endpoint = "fal-ai/flux/flux-1.1-pro";
       input = { prompt, num_images };
     }
 
