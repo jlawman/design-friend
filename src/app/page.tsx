@@ -69,7 +69,7 @@ export default function Home() {
           Design Venn
         </h1>
         <p className="mt-0 sm:mt-5 text-lg sm:text-xl text-gray-500">
-          A collection of small AI tools related to interior design and communication in the Nordic region.
+          A collection of AI tools related to interior design and communication in the Nordic region.
         </p>
       </div>
       <div className="w-full max-w-4xl">
