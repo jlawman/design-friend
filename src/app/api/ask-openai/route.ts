@@ -83,7 +83,7 @@ export async function POST(request: Request) {
           'anthropic-version': '2023-06-01',
         },
         data: {
-          model: 'claude-3-5-sonnet-20240620',
+          model: 'claude-3-5-sonnet-20241022',
           max_tokens: 2000,
           messages: messages,
         },
