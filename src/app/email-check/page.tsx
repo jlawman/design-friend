@@ -101,7 +101,7 @@ Follow these steps to complete the task:
 3. Make corrections only for the issues identified in step 2. Do not alter the content, tone, or style of the email beyond these necessary changes.
 
 4. For each correction you make, add a mouseoverable comment.  To do this, use the following format for any lines you have changed
-   <correction_title="Explanation of the change">[correct text here]</correction>
+   <correction_title="Explanation of the change">correct text here</correction>
    Replace "Explanation of the change" with a brief description of why the change was made.
 
 5. If a sentence or phrase is correct and natural-sounding, leave it unchanged.
