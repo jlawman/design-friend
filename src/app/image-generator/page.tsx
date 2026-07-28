@@ -117,7 +117,7 @@ Present your response in the following format:
 <result>
 [Insert your improved prompt here]
 </result>`,
-          model: 'gpt-4o-mini', // You can change this to your preferred model
+          model: 'gpt-5.4-nano', // You can change this to your preferred model
         }),
       });
 

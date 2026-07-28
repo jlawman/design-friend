@@ -90,7 +90,7 @@ Interpreter
 ------
 Intercostal what? I don't understand these medical terms. Is it serious?`,
     analysisDepth: 'Standard',
-    model: 'o1-preview',
+    model: 'gpt-5.6-terra',
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -252,8 +252,8 @@ ${encodeURIComponent(formData.conversationText)}
                   value={formData.model}
                   onChange={handleInputChange}
                 >
-                  <option value="gpt-4o">gpt-4o</option>
-                  <option value="o1-preview">o1-preview</option>
+                  <option value="gpt-5.6-terra">gpt-4o</option>
+                  <option value="gpt-5.6-terra">o1-preview</option>
                   <option selected value="claude-3.5-sonnet">Claude 3.5 Sonnet</option>
                 </Select>
               </Field>
